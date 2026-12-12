@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-Health Hub, proof of concept</title>
+<style>
+:root{--bg:#f2f5f7;--card:#fff;--fg:#14232e;--mut:#56687a;--line:#d6dee4;--acc:#1f5f99;--acc-t:#e3eef8;--ok:#14532d;--ok-t:#dcf3e3;--warn:#7c3f06;--warn-t:#fdf0cf;--bad:#8a1c1c;--bad-t:#fde3e3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--card:#17242e;--fg:#e5eef5;--mut:#9db0c0;--line:#2b3c49;--acc:#7db8ee;--acc-t:#173246;--ok:#8fe0a8;--ok-t:#153923;--warn:#f3cd78;--warn-t:#3b2d0b;--bad:#f5a3a3;--bad-t:#3f1717;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a22;--card:#17242e;--fg:#e5eef5;--mut:#9db0c0;--line:#2b3c49;--acc:#7db8ee;--acc-t:#173246;--ok:#8fe0a8;--ok-t:#153923;--warn:#f3cd78;--warn-t:#3b2d0b;--bad:#f5a3a3;--bad-t:#3f1717;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1040px;margin:0 auto;padding:20px 16px 80px}
+h1,h2,h3{font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.2;margin:0}
+h1{font-size:30px}h2{font-size:21px;margin-bottom:10px}h3{font-size:18px;margin-bottom:4px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center;margin-bottom:18px}
+.hero p{color:var(--mut);max-width:52ch;margin:10px 0 0}
+#net{width:100%;height:auto;max-height:210px}
+#net .ln{stroke:var(--line);stroke-width:2}
+#net .ln.on{stroke:var(--acc);stroke-dasharray:6 5;animation:fl 1s linear infinite}
+#net circle{fill:var(--card);stroke:var(--acc);stroke-width:2}
+#net .hub{fill:var(--acc)}
+#net text{fill:var(--fg);font-size:11px;text-anchor:middle}
+#net .hubt{fill:var(--card);font-weight:700}
+@keyframes fl{to{stroke-dashoffset:-22}}
+@media(prefers-reduced-motion:reduce){#net .ln.on,.vid i{animation:none}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font:inherit;font-weight:600;padding:10px 12px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 0}
+input,select,textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:4px}
+textarea{resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
+.chk label{font-weight:400;display:flex;gap:6px;align-items:center;margin:0}
+.chk input{width:auto;margin:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--acc);color:var(--acc);background:var(--acc-t);border-radius:6px;padding:8px 12px;cursor:pointer}
+.p{font:inherit;font-weight:600;border:0;color:var(--card);background:var(--acc);border-radius:6px;padding:10px 16px;cursor:pointer;margin-top:14px}
+.devs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.m{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.m b{display:block;font-size:20px}.m span{font-size:12px;color:var(--mut)}.m.e b{color:var(--mut)}
+.bn{border-radius:8px;padding:10px 12px;margin:10px 0}
+.bn.normal,.tag.normal{background:var(--ok-t);color:var(--ok)}
+.bn.prioritar,.tag.prioritar{background:var(--warn-t);color:var(--warn)}
+.bn.urgent,.tag.urgent{background:var(--bad-t);color:var(--bad)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px;margin-right:6px}
+.mut,small{color:var(--mut)}small{display:block}
+.qi{display:block;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer}
+.qi.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-t)}
+.vid{display:flex;align-items:center;gap:10px;background:#0c1721;color:#cfe3f3;border-radius:8px;padding:34px 14px;margin:10px 0;font-size:13px}
+.vid i{width:10px;height:10px;border-radius:50%;background:#ef4444;animation:pl 1.2s ease-in-out infinite}
+@keyframes pl{50%{opacity:.25}}
+.ans{border-top:1px solid var(--line);padding:10px 0}
+.bar{height:10px;border-radius:5px;background:var(--acc);min-width:2px}
+.br{display:grid;grid-template-columns:120px 1fr 30px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+#msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);border-radius:8px;padding:10px 16px;max-width:92vw;display:none;z-index:5}
+.how{font-size:13px;color:var(--mut);margin-top:6px}
+footer{margin-top:28px;font-size:12.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}h1{font-size:25px}}
+</style></head><body><div class="w">
+
+<div class="hero"><div>
+<h1>Punctul de Prezență Digital, în acțiune</h1>
+<p>Demonstrație a modelului Hub &amp; Spoke: pacientul din sat este consultat de medicul din cabinetul central, cu ajutorul unui facilitator local. Parcurge fluxul în trei file.</p>
+<p class="how">Punct din sat: măsoară și trimite. Cabinet (Hub): preia cazul și răspunde. Indicatori: vezi impactul.</p>
+</div><svg id="net" viewBox="0 0 320 210" role="img" aria-label="Rețea Hub și Spoke"></svg></div>
+
+<div id="login" class="card" style="max-width:380px;margin:30px auto"><h2>Autentificare</h2>
+<label>Utilizator<input id="lu" autocomplete="username"></label>
+<label>Parolă<input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></label>
+<button class="p" onclick="login()">Intră în cont</button>
+<p class="how">Conturi demo: facilitator1, facilitator2, facilitator3, medic, admin. Parola demo este în README.</p></div>
+<div id="app" hidden><p class="mut" style="margin:0 0 10px"><span id="who"></span> <button class="btn" onclick="logout()">Ieșire</button></p>
+<div class="tabs" role="tablist">
+<button role="tab" id="t-spoke" aria-selected="true" onclick="show('spoke')">Punct din sat (Spoke)</button>
+<button role="tab" id="t-hub" aria-selected="false" onclick="show('hub')">Cabinet (Hub)<span id="qn"></span></button>
+<button role="tab" id="t-plan" aria-selected="false" onclick="show('plan')">Rețea și programări</button>
+<button role="tab" id="t-cost" aria-selected="false" onclick="show('cost')">Finanțare</button>
+<button role="tab" id="t-kpi" aria-selected="false" onclick="show('kpi')">Indicatori</button>
+</div>
+
+<section id="v-spoke"><div class="grid">
+<div class="card"><h2>Primirea pacientului</h2>
+<label>Punctul din sat<select id="sat" onchange="ra()"></select></label>
+<div class="row"><label>Nume sau inițiale<input id="nume" autocomplete="off"></label><label>Vârsta<input id="varsta" type="number" min="0" max="120"></label></div>
+<label>Motivul consultului<select id="motiv"></select></label>
+<label>Consult dorit<select id="spec"></select></label>
+<label>Situații care cer sprijin suplimentar</label>
+<div class="chk">
+<label><input type="checkbox" class="vul" value="Dizabilitate">Dizabilitate</label>
+<label><input type="checkbox" class="vul" value="Venit redus">Venit redus</label>
+<label><input type="checkbox" class="vul" value="Necesită mediator sanitar">Necesită mediator</label>
+<label><input type="checkbox" class="vul" value="Alfabetizare digitală redusă">Alfabetizare digitală redusă</label>
+</div></div>
+
+<div class="card"><h2>Parametri măsurați</h2>
+<label>Pacient simulat<select id="scen" onchange="V={};upd()">
+<option value="normal">Stabil</option><option value="necontrolat">Tensiune și glicemie crescute</option><option value="urgenta">Urgență</option></select></label>
+<div class="devs">
+<button class="btn" onclick="dev('ta')">Tensiometru</button>
+<button class="btn" onclick="dev('o')">Pulsoximetru</button>
+<button class="btn" onclick="dev('g')">Glucometru</button>
+<button class="btn" onclick="dev('t')">Termometru</button>
+<button class="btn" onclick="dev('sp')">Spirometru (simulat)</button>
+<button class="btn" onclick="med('stetoscop')">Stetoscop electronic (simulat)</button>
+<button class="btn" onclick="med('ecograf')">Ecograf portabil (simulat)</button></div><div id="mrd"></div>
+<div class="mets" id="vit"></div>
+<h3 style="margin-top:12px">Spirometrie</h3><div id="spi"></div><div id="tri"></div>
+<label style="font-weight:400;margin-top:14px"><input type="checkbox" id="cons" style="width:auto;margin-right:6px">Pacientul și-a dat consimțământul pentru consultul la distanță și prelucrarea datelor.</label>
+<button class="p" onclick="send()">Trimite la Hub</button></div>
+</div>
+<div class="card" style="margin-top:16px"><h2>Răspunsuri primite de la Hub</h2><div id="ans"></div></div>
+</section>
+
+<section id="v-hub" hidden><div class="grid">
+<div><h2>Coada de consulturi</h2><div id="queue"></div></div>
+<div class="card" id="detail"></div></div></section>
+
+<section id="v-plan" hidden><div id="plan"></div></section>
+<section id="v-cost" hidden><div class="card"><h2>Model de finanțare (ipoteze editabile)</h2>
+<p class="mut" style="margin:0">Valorile sunt exemple, de înlocuit cu oferte și tarife reale. Sumele sunt în EUR.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+<label>Puncte în rețea<input id="c1" type="number" value="3" oninput="rc()"></label>
+<label>Investiție per punct<input id="c2" type="number" value="10000" oninput="rc()"></label>
+<label>Cost anual per punct<input id="c3" type="number" value="2500" oninput="rc()"></label>
+<label>Consulturi pe lună per punct<input id="c4" type="number" value="60" oninput="rc()"></label>
+<label>Decontare per consult<input id="c5" type="number" value="12" oninput="rc()"></label>
+<label>Fonduri nerambursabile (% din investiție)<input id="c6" type="number" value="60" oninput="rc()"></label>
+<label>Contribuție locală anuală per punct<input id="c7" type="number" value="1000" oninput="rc()"></label></div></div>
+<div id="cres" style="margin-top:16px"></div></section>
+<section id="v-kpi" hidden>
+<div class="card"><h2>Ipoteze pentru costul pacientului</h2>
+<p class="mut" style="margin:0">Valorile sunt exemple editabile. Înlocuiește-le cu date reale din pilot.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+<label>Drum dus-întors (km)<input id="km" type="number" value="60" oninput="rk()"></label>
+<label>Cost transport (lei/km)<input id="ck" type="number" step="0.1" value="1.5" oninput="rk()"></label>
+<label>Zi de muncă pierdută (lei)<input id="zl" type="number" value="120" oninput="rk()"></label>
+<label>Cost teleconsult pentru pacient (lei)<input id="op" type="number" value="0" oninput="rk()"></label></div></div>
+<div id="kres" style="margin-top:16px"></div><div id="audit"></div></section>
+
+</div><footer>Prototip cu backend real (Python, SQLite). Dispozitivele și videoconsultul rămân simulate, iar regulile de triaj sunt ilustrative, nevalidate clinic. Pentru producție: HTTPS, criptare la repaus, politică de parole și audit conform GDPR.</footer>
+</div><div id="msg" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SP=['Valea Mare','Dealu Pietros','Poiana Seacă'],POS=[[55,60],[265,60],[160,178]];
+const SPEC=['Medicină de familie','Cardiologie','Diabetologie','Psihiatrie și psihologie','Dermatologie','Pediatrie'];
+const MOT=['Control hipertensiune','Control diabet','BPOC','Simptome acute','Reînnoire tratament cronic','Consiliere psihologică','Screening și prevenție'];
+const T={normal:'Rutină',prioritar:'Prioritar',urgent:'Urgent'},ord={urgent:0,prioritar:1,normal:2};
+const R=(a,b,d=0)=>+(a+Math.random()*(b-a)).toFixed(d);
+const RG={normal:{s:[110,128],d:[70,82],o:[96,99],g:[82,105],t:[36.4,36.9],fvc:[3.8,4.6],q:[.78,.86],pef:[420,560]},necontrolat:{s:[148,168],d:[92,102],o:[93,96],g:[150,215],t:[36.5,37.2],fvc:[3.2,3.8],q:[.55,.68],pef:[250,350]},urgenta:{s:[185,205],d:[120,126],o:[86,91],g:[230,310],t:[37,38.4],fvc:[2.2,2.8],q:[.4,.52],pef:[150,230]}};
+let uid=0,S,V={},tm,KN=new Set(),KNi=false;
+const opt=a=>a.map(x=>`<option>${x}</option>`).join('');
+$('sat').innerHTML=opt(SP);$('motiv').innerHTML=opt(MOT);$('spec').innerHTML=opt(SPEC);
+
+function triage(v){const r=[];let l=0;const up=(n,t)=>{l=Math.max(l,n);r.push(t)};
+ if(v.s>=180||v.d>=120)up(2,'TA '+v.s+'/'+v.d+' mmHg, valori de criză hipertensivă');else if(v.s>=140||v.d>=90)up(1,'TA crescută ('+v.s+'/'+v.d+')');
+ if(v.spo2<90)up(2,'SpO₂ '+v.spo2+'%, foarte scăzută');else if(v.spo2<94)up(1,'SpO₂ '+v.spo2+'%, sub prag');
+ if(v.glic>=300)up(2,'glicemie '+v.glic+' mg/dL, foarte mare');else if(v.glic>=180)up(1,'glicemie crescută ('+v.glic+')');
+ if(v.temp>=39.5)up(2,'febră '+v.temp+' °C');else if(v.temp>=38)up(1,'febră '+v.temp+' °C');
+ if(v.fev1!=null&&v.fvc&&v.fev1/v.fvc<.7)up(1,'FEV1/FVC '+Math.round(v.fev1/v.fvc*100)+'%, tipar obstructiv');
+ return [['normal','prioritar','urgent'][l],r]}
+
+let TOKEN=null,ME=null,SIG='',poll=null;
+async function api(p,o={}){const hd={'Content-Type':'application/json'};if(TOKEN)hd.Authorization='Bearer '+TOKEN;
+ const r=await fetch('/api/'+p,{method:o.method||'GET',headers:hd,body:o.body?JSON.stringify(o.body):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401&&TOKEN)logout();throw new Error(j.error||'Eroare '+r.status)}return j}
+async function login(){try{const j=await api('login',{method:'POST',body:{username:$('lu').value.trim(),password:$('lp').value}});
+ TOKEN=j.token;ME=j.user;$('lp').value='';$('login').hidden=true;$('app').hidden=false;
+ $('who').textContent=ME.username+' ('+{facilitator:'facilitator',doctor:'medic',admin:'administrator'}[ME.role]+(ME.sat?', '+ME.sat:'')+')';
+ const t={spoke:ME.role==='facilitator',hub:ME.role==='doctor',plan:true,cost:ME.role!=='facilitator',kpi:ME.role!=='facilitator'};
+ Object.keys(t).forEach(k=>$('t-'+k).style.display=t[k]?'':'none');
+ if(ME.sat){$('sat').innerHTML=opt([ME.sat]);$('sat').disabled=true}else{$('sat').disabled=false;$('sat').innerHTML=opt(SP)}
+ S={queue:[],done:[],sel:null};V={};SIG='';KN=new Set();KNi=false;rdSel=null;upd();show(ME.role==='facilitator'?'spoke':ME.role==='doctor'?'hub':'kpi');
+ await load(true);poll=setInterval(load,4000)}catch(e){msg(e.message,1)}}
+function logout(){TOKEN=ME=null;clearInterval(poll);$('app').hidden=true;$('login').hidden=false}
+async function load(force){try{const j=await api('cases');const q=j.cases.filter(c=>c.status==='queue').reverse(),d=j.cases.filter(c=>c.status==='done');
+ const sig=j.cases.map(c=>c.id+c.status).join();if(sig===SIG&&!force)return;SIG=sig;S.queue=q;S.done=d;
+ if(ME.role==='facilitator'){const nw=d.filter(c=>!KN.has(c.id));if(KNi&&nw.length)msg('Răspuns nou de la medic: '+nw.map(c=>c.nume).join(', ')+(nw.some(c=>c.reteta)?' (cu rețetă)':'')+'.');d.forEach(c=>KN.add(c.id));KNi=true}
+ rend();
+ if(ME.role==='admin'){const a=await api('audit');$('audit').innerHTML='<div class="card" style="margin-top:16px"><h2>Jurnal de acces</h2>'+a.audit.slice(0,15).map(x=>`<small>${new Date(x.ts*1000).toLocaleString('ro-RO')}: ${esc(x.username)}, ${esc(x.action)}${x.case_id?' (caz '+x.case_id+')':''}</small>`).join('')+'</div>'}}catch(e){}}
+
+const mc=(l,v,u)=>`<div class="m ${v==null?'e':''}"><b>${v==null?'—':v}</b><span>${l}${v==null?'':' ('+u+')'}</span></div>`;
+function metrics(v){return mc('Tensiune',v.s==null?null:v.s+'/'+v.d,'mmHg')+mc('SpO₂',v.spo2,'%')+mc('Glicemie',v.glic,'mg/dL')+mc('Temperatură',v.temp,'°C')}
+function dev(k){const r=RG[$('scen').value];
+ if(k==='ta'){V.s=R(...r.s);V.d=R(...r.d)}
+ if(k==='o')V.spo2=R(...r.o);
+ if(k==='g')V.glic=R(...r.g);
+ if(k==='t')V.temp=R(...r.t,1);
+ if(k==='sp'){const f=R(...r.fvc,2);V.fvc=f;V.fev1=+(f*R(...r.q,2)).toFixed(2);V.pef=R(...r.pef)}
+ upd()}
+function fvloop(v){const n=30,pk=v.pef/60,p=1+Math.max(0,.8-v.fev1/v.fvc)*5,pt=[];
+ for(let i=0;i<=n;i++){const x=i/n,f=x<.1?pk*x/.1:pk*Math.pow(1-(x-.1)/.9,p);pt.push((12+x*v.fvc*40).toFixed(1)+','+(100-f*6).toFixed(1))}
+ return `<svg viewBox="0 0 300 110" width="100%" height="110" role="img" aria-label="Curbă debit-volum orientativă"><line x1="12" y1="100" x2="290" y2="100" stroke="var(--line)"/><line x1="12" y1="6" x2="12" y2="100" stroke="var(--line)"/><polyline points="${pt.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2"/></svg>`}
+function spiro(v,empty){if(v.fvc==null||v.fev1==null)return empty?'<p class="mut" style="margin:4px 0">Neefectuată. Folosește spirometrul pentru FVC, FEV1 și PEF.</p>':'';
+ const q=Math.round(v.fev1/v.fvc*100);
+ return `<div class="mets">${mc('FVC',v.fvc,'L')}${mc('FEV1',v.fev1,'L')}${mc('FEV1/FVC',q,'%')}${mc('PEF',v.pef,'L/min')}</div>
+ <p class="how" style="margin:0 0 6px">${q<70?'Raport FEV1/FVC sub 70%: tipar obstructiv, de confirmat de medic. ':''}Curba debit-volum este o reprezentare orientativă, generată din valorile măsurate.</p>${fvloop(v)}`}
+function banner(l,r){return `<div class="bn ${l}"><b>Sugestie de triaj: ${T[l]}.</b> ${r.length?esc(r.join('; '))+'.':'Parametri în limite normale.'} Nivelul final îl stabilește medicul.${l==='urgent'?'<br>Valori în interval critic: urmați protocolul local de urgență (112), fără să așteptați consultul.':''}</div>`}
+function upd(){$('vit').innerHTML=metrics(V);$('spi').innerHTML=spiro(V,1);
+ const [l,r]=triage(V);
+ $('tri').innerHTML=Object.keys(V).length?banner(l,r):'<p class="mut">Citește un dispozitiv pentru a vedea triajul automat.</p>'}
+
+function msg(t,bad){const m=$('msg');m.textContent=t;m.style.display='block';m.style.background=bad?'var(--bad)':'var(--fg)';m.style.color=bad?'var(--card)':'var(--bg)';clearTimeout(tm);tm=setTimeout(()=>m.style.display='none',3800)}
+async function send(){const n=$('nume').value.trim(),a=+$('varsta').value;
+ if(!n||!a)return msg('Completează numele și vârsta pacientului.',1);
+ if(!Object.keys(V).length)return msg('Citește cel puțin un dispozitiv înainte de trimitere.',1);
+ if(!$('cons').checked)return msg('Este necesar consimțământul pacientului.',1);
+ const vul=[...document.querySelectorAll('.vul:checked')].map(x=>x.value);if(a>=65)vul.unshift('Vârstnic');
+ try{const c=await api('cases',{method:'POST',body:{nume:n,varsta:a,sat:$('sat').value,vul,motiv:$('motiv').value,spec:$('spec').value,vit:V,media:M,consent:true}});
+ $('nume').value='';$('varsta').value='';$('cons').checked=false;document.querySelectorAll('.vul').forEach(x=>x.checked=false);V={};M=[];rm();upd();await load(true);
+ msg('Trimis la Hub. Sugestie de triaj: '+T[c.tri].toLowerCase()+'.')}catch(e){msg(e.message,1)}}
+
+function rq(){const q=[...S.queue].sort((a,b)=>ord[a.tri]-ord[b.tri]||a.id-b.id);
+ $('qn').textContent=q.length?' ('+q.length+')':'';
+ $('queue').innerHTML=q.length?q.map(c=>`<button class="qi ${S.sel===c.id?'sel':''}" onclick="pick(${c.id})"><span class="tag ${c.tri}">${T[c.tri]}</span><b>${esc(c.nume)}</b>, ${c.varsta} ani<small>${esc(c.sat)}, ${esc(c.spec)}, ${esc(c.motiv)}</small></button>`).join(''):'<p class="mut">Niciun caz în așteptare. Trimite un pacient din fila Punct din sat.</p>';
+ rd()}
+function pick(id){S.sel=id;rq()}
+let rdSel=null;
+function rd(){const c=S.queue.find(x=>x.id===S.sel);
+ if(c&&c.id===rdSel&&$('rec'))return;rdSel=c?c.id:null;
+ if(!c){$('detail').innerHTML='<p class="mut">Alege un caz din coadă pentru a începe consultul.</p>';return}
+ const [,r]=triage(c.vit);
+ $('detail').innerHTML=`<h3>${esc(c.nume)}, ${c.varsta} ani</h3>
+ <p class="mut" style="margin:0">${esc(c.sat)}. ${esc(c.motiv)}. Consult: ${esc(c.spec)}.${c.vul.length?' Sprijin: '+esc(c.vul.join(', '))+'.':''}</p>
+ <div class="vid"><i></i>Videoconsult criptat (simulat) cu facilitatorul din ${esc(c.sat)}</div>
+ <div class="mets">${metrics(c.vit)}</div>${c.vit.fvc!=null?'<h3 style="margin-top:10px">Spirometrie</h3>'+spiro(c.vit):''}${banner(c.tri,r)}<div id="ex"></div>
+ <label>Recomandări medicale<textarea id="rec" rows="3"></textarea></label>
+ <label>Rețetă electronică (fișier, opțional)<input type="file" id="retf" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label><small>PDF, JPG sau PNG, maxim 2 MB. Ajunge la facilitator împreună cu recomandările.</small>
+ <div class="row"><label>Trimitere<select id="trim"><option>Fără trimitere</option><option>Specialist (teleconsult programat)</option><option>Unitate cu examen fizic, prioritar</option><option>Urgență, transfer prin 112</option></select></label>
+ <label>Control peste<select id="ctl"><option>2 săptămâni</option><option>1 lună</option><option>3 luni</option></select></label></div>
+ <label>Nivel de triaj validat de medic<select id="trf">${['normal','prioritar','urgent'].map(x=>`<option value="${x}" ${x===c.tri?'selected':''}>${T[x]}</option>`).join('')}</select></label>
+ <button class="p" onclick="fin(${c.id})">Finalizează consultul</button>`;loadEx(c)}
+const rdFile=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(f)});
+async function fin(id){const rec=$('rec').value.trim();if(!rec)return msg('Scrie recomandările înainte de a finaliza.',1);
+ const f=$('retf').files[0];if(f&&f.size>2e6)return msg('Fișierul rețetei depășește 2 MB.',1);
+ try{const body={rec,trim:$('trim').value,ctl:$('ctl').value,tri_final:$('trf').value};
+ if(f)body.reteta={name:f.name,b64:await rdFile(f)};
+ await api('cases/'+id+'/finalize',{method:'POST',body});
+ S.sel=null;rdSel=null;await load(true);msg('Consult finalizat. Răspunsul'+(f?' și rețeta ajung':' ajunge')+' la punctul din sat.')}catch(e){msg(e.message,1)}}
+
+async function dl(b){try{const u=await blob(b.dataset.id),a=document.createElement('a');a.href=u;a.download=b.dataset.n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){msg('Rețeta nu a putut fi descărcată.',1)}}
+function ra(){const l=S.done.filter(c=>c.sat===$('sat').value).slice(0,10);
+ $('ans').innerHTML=l.length?l.map(c=>`<div class="ans"><span class="tag ${c.tri_final||c.tri}">${T[c.tri_final||c.tri]}</span><b>${esc(c.nume)}</b>, ${c.varsta} ani<p style="margin:4px 0"><b>Recomandările medicului:</b> ${esc(c.rec)}</p><small>Trimitere: ${esc(c.trim)}. Control peste ${esc(c.ctl)}.</small>${c.reteta?`<p style="margin:6px 0 0"><button class="btn" data-id="${c.reteta.id}" data-n="${esc(c.reteta.name)}" onclick="dl(this)">Descarcă rețeta: ${esc(c.reteta.name)}</button></p>`:'<small>Fără rețetă atașată.</small>'}</div>`).join(''):'<p class="mut">Încă nu există răspunsuri pentru acest punct.</p>'}
+
+function rk(){const d=S.done,n=d.length,vl=d.filter(c=>c.vul.length).length,fl=d.filter(c=>(c.tri_final||c.tri)!=='normal').length,tr=d.filter(c=>!/^Fără/.test(c.trim)).length;
+ const km=+$('km').value||0,ck=+$('ck').value||0,zl=+$('zl').value||0,op=+$('op').value||0;
+ const cl=Math.round(km*ck+zl),sv=Math.max(0,n*(cl-op)),f=x=>x.toLocaleString('ro-RO');
+ const k=(b,l)=>`<div class="m"><b>${b}</b><span>${l}</span></div>`;
+ const mx=Math.max(1,...SP.map(s=>d.filter(c=>c.sat===s).length));
+ $('kres').innerHTML=`<div class="mets">${k(n,'consulturi finalizate')}${k(n?Math.round(vl/n*100)+'%':'—','pacienți din grupuri vulnerabile')}${k(fl,'cazuri prioritare sau urgente depistate')}${k(tr,'trimiteri generate')}${k(f(cl)+' lei','cost clasic per consult pentru pacient')}${k(f(sv)+' lei','economie estimată pentru pacienți')}</div>
+ <div class="card"><h2>Consulturi pe puncte din sat</h2>${SP.map(s=>{const c=d.filter(x=>x.sat===s).length;return `<div class="br"><span>${esc(s)}</span><div><div class="bar" style="width:${c/mx*100}%"></div></div><b>${c}</b></div>`}).join('')}</div>`}
+
+function net(){const q=SP.map(s=>S.queue.filter(c=>c.sat===s).length);
+ $('net').innerHTML=POS.map((p,i)=>`<line class="ln ${q[i]?'on':''}" x1="160" y1="105" x2="${p[0]}" y2="${p[1]}"/>`).join('')+
+ POS.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="17"/><text x="${p[0]}" y="${p[1]+4}">${q[i]||''}</text><text x="${p[0]}" y="${p[1]+(p[1]>150?34:-24)}">${esc(SP[i])}</text>`).join('')+
+ '<circle class="hub" cx="160" cy="105" r="26"/><text class="hubt" x="160" y="109">Hub</text>'}
+
+function rend(){rq();ra();rk();net()}
+function show(id){['spoke','hub','plan','cost','kpi'].forEach(x=>{$('v-'+x).hidden=x!==id;$('t-'+x).setAttribute('aria-selected',x===id)});if(id==='kpi')rk();if(id==='plan')rpl();if(id==='cost')rc()}
+upd();
+
+let M=[];
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+function wav(){const sr=8000,n=sr*3,d=new Int16Array(n);
+ for(let k=0;k<3;k++)[[0,60],[.3,90]].forEach(([o,f])=>{const st=Math.round((k*.83+o)*sr);for(let i=0;i<sr*.12&&st+i<n;i++)d[st+i]+=Math.sin(2*Math.PI*f*i/sr)*Math.exp(-i/(sr*.04))*14000});
+ for(let i=0;i<n;i++)d[i]+=(Math.random()-.5)*600;
+ const h=new DataView(new ArrayBuffer(44)),w=(o,s)=>[...s].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');h.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,sr,true);h.setUint32(28,sr*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,n*2,true);
+ const u=new Uint8Array(44+n*2);u.set(new Uint8Array(h.buffer));u.set(new Uint8Array(d.buffer),44);return b64(u)}
+function img(){const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d'),g=x.createImageData(320,240);
+ for(let y=0;y<240;y++)for(let i=0;i<320;i++){const dx=i-160,dy=y+30,r=Math.hypot(dx,dy),k=(y*320+i)*4;let v=0;
+  if(r<230&&Math.abs(dx)<dy*.9)v=Math.min(255,Math.random()*160*(Math.hypot(dx/70,(y-120)/45)<1?.25:1)+(r%40<2?30:0));
+  g.data[k]=g.data[k+1]=g.data[k+2]=v;g.data[k+3]=255}
+ x.putImageData(g,0,0);return c.toDataURL('image/jpeg',.7).split(',')[1]}
+function med(k){if(M.some(m=>m.kind===k))return msg('Există deja o achiziție de acest tip.',1);M.push(k==='stetoscop'?{kind:k,mime:'audio/wav',b64:wav()}:{kind:k,mime:'image/jpeg',b64:img()});rm()}
+function rm(){$('mrd').innerHTML=M.map(m=>`<span class="tag normal">${m.kind==='stetoscop'?'Stetoscop electronic':'Ecografie portabilă'}: atașat</span>`).join('')}
+async function blob(id){const r=await fetch('/api/media/'+id,{headers:{Authorization:'Bearer '+TOKEN}});if(!r.ok)throw 0;return URL.createObjectURL(await r.blob())}
+async function loadEx(c){const el=$('ex');if(!el)return;let h='';
+ try{const p=(await api('trend?id='+c.id)).trend.filter(x=>x.s!=null);
+  if(p.length>1){const lo=Math.min(...p.map(x=>x.s))-5,hi=Math.max(...p.map(x=>x.s))+5,pts=p.map((x,i)=>(10+i*280/(p.length-1))+','+(60-(x.s-lo)/(hi-lo)*50)).join(' ');
+   h+=`<div class="m" style="margin-bottom:8px"><span>Tensiune sistolică în vizitele anterioare: ${p.map(x=>x.s).join(', ')} mmHg</span><svg viewBox="0 0 300 70" width="100%" height="70"><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2"/></svg></div>`}
+  for(const m of c.media||[]){const u=await blob(m.id);
+   h+=m.kind==='stetoscop'?`<p class="mut" style="margin:6px 0 2px">Stetoscop electronic (simulat)</p><audio controls src="${u}" style="width:100%"></audio>`:`<p class="mut" style="margin:6px 0 2px">Ecografie portabilă (simulată)</p><img src="${u}" alt="Ecografie simulată" style="max-width:100%;border-radius:8px">`}
+  if($('ex'))$('ex').innerHTML=h}catch(e){}}
+
+const HUB=[45.15,25.45],ACC=['neinițiat','în negociere','acord semnat'];
+function mp(ps){const X=l=>20+(l-25)/.9*360,Y=a=>230-(a-44.9)/.5*210;
+ return `<svg viewBox="0 0 400 250" width="100%" style="max-height:260px" role="img" aria-label="Harta rețelei">${ps.map(p=>`<line x1="${X(HUB[1])}" y1="${Y(HUB[0])}" x2="${X(p.lng)}" y2="${Y(p.lat)}" stroke="var(--line)" stroke-width="2"/>`).join('')}<circle cx="${X(HUB[1])}" cy="${Y(HUB[0])}" r="12" fill="var(--acc)"/><text x="${X(HUB[1])}" y="${Y(HUB[0])+27}" font-size="11" text-anchor="middle" fill="var(--fg)">Hub</text>${ps.map(p=>`<circle cx="${X(p.lng)}" cy="${Y(p.lat)}" r="${6+Math.min(p.populatie/250,8)}" fill="${p.activ?'var(--acc)':'var(--card)'}" stroke="var(--acc)" stroke-width="2"/><text x="${X(p.lng)}" y="${Y(p.lat)-17}" font-size="11" text-anchor="middle" fill="var(--fg)">${esc(p.sat)}</text>`).join('')}</svg>`}
+async function rpl(){try{const ps=(await api('points')).points,ap=(await api('appts')).appts,can=ME.role!=='facilitator';let h='';
+ if(ME.role==='facilitator'){const sl=(await api('slots?sat='+encodeURIComponent(ME.sat))).slots.filter(s=>s.free);
+  h+=`<div class="card"><h2>Programare la ${esc(ME.sat)}</h2><div class="row"><label>Interval liber<select id="sl">${sl.map(s=>`<option>${s.slot}</option>`).join('')}</select></label><label>Pacient (inițiale)<input id="pp"></label></div><div class="row"><label>Motiv<select id="pm">${opt(MOT)}</select></label><label>Consult<select id="ps">${opt(SPEC)}</select></label></div><button class="p" onclick="book()">Programează</button></div>`}
+ h+=`<div class="card" style="margin-top:16px"><h2>Programări viitoare</h2>${ap.length?ap.map(a=>`<small>${esc(a.slot)}, ${esc(a.sat)}: ${esc(a.patient)}, ${esc(a.spec)}</small>`).join(''):'<p class="mut">Nicio programare.</p>'}</div>
+ <div class="card" style="margin-top:16px"><h2>Amplasarea punctelor și parteneriatul cu autoritățile locale</h2><p class="mut" style="margin:0 0 8px">Scor de prioritate: distanța până la cabinet (50%), ponderea vârstnicilor (35%) și populația (15%). Date fictive.</p>${mp(ps)}
+ <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left"><th>Sat</th><th>Scor</th><th>Km</th><th>Vârstnici</th><th>Internet</th><th>Partener local</th><th>Acord</th></tr>${ps.map(p=>`<tr style="border-top:1px solid var(--line)"><td>${esc(p.sat)}${p.activ?'':' (candidat)'}</td><td><b>${p.scor}</b></td><td>${p.km_cabinet}</td><td>${Math.round(p.varstnici/p.populatie*100)}%</td><td>${p.internet?'da':'nu, soluție 4G sau satelit'}</td><td>${esc(p.partener)}</td><td>${can?`<select onchange="setAcord(${p.id},this.value)">${ACC.map(x=>`<option ${x===p.acord?'selected':''}>${x}</option>`).join('')}</select>`:esc(p.acord)}</td></tr>`).join('')}</table></div></div>`;
+ $('plan').innerHTML=h}catch(e){msg(e.message,1)}}
+async function book(){try{await api('appts',{method:'POST',body:{sat:ME.sat,slot:$('sl').value,patient:$('pp').value.trim(),motiv:$('pm').value,spec:$('ps').value}});msg('Programare înregistrată.');rpl()}catch(e){msg(e.message,1);rpl()}}
+async function setAcord(id,v){try{await api('points/'+id+'/acord',{method:'POST',body:{acord:v}});msg('Stare actualizată.');rpl()}catch(e){msg(e.message,1)}}
+function rc(){const g=i=>+$('c'+i).value||0,n=g(1),inv=n*g(2),gr=inv*g(6)/100,rest=inv-gr,cost=n*g(3),ven=n*g(4)*12*g(5),loc=n*g(7),sold=ven+loc-cost,prag=g(5)?Math.max(0,(g(3)-g(7))/(12*g(5))):0,f=x=>Math.round(x).toLocaleString('ro-RO'),k=(b,l)=>`<div class="m"><b>${b}</b><span>${l}</span></div>`;
+ $('cres').innerHTML=`<div class="mets">${k(f(inv)+' EUR','investiție totală')}${k(f(gr)+' EUR','acoperit din fonduri nerambursabile')}${k(f(rest)+' EUR','rest de acoperit (buget local, credit)')}${k(f(cost)+' EUR','cost anual de operare')}${k(f(ven+loc)+' EUR','venit anual: decontări și contribuție locală')}${k((sold>=0?'+':'')+f(sold)+' EUR','sold anual')}${k(Math.ceil(prag),'consulturi pe lună per punct pentru echilibru')}${k(sold>0&&rest>0?(rest/sold).toFixed(1)+' ani':'—','recuperarea restului neacoperit')}</div>`}
+</script></body></html>
